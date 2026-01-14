@@ -24,9 +24,7 @@ class WinProbability:
 
 class JsonReader():
     def get_pool(self,key):
-        currentdir=Path().parent
-        data=json.load(currentdir/"example.json")[key]
-        return Pool(win_prob=data["win_prob"], nash=data["nash"])
-
-
-
+        currentdir=Path(__file__).parent
+        with open(currentdir/"example.json") as f:
+            data=json.load(f)[key]
+        return Pool(win_prob=np.array(data["win_prob"]), nash=data["nash"])

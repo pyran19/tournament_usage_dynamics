@@ -1,0 +1,45 @@
+import numpy as np
+import pytest
+from usage.usage_ratio import Usage
+from usage.dynamics import UsageDynamics
+from pool.pool import Pool
+from calc.calc import LinearCalc
+
+
+class TestUsage:
+    def test_usage_creation_valid(self):
+        usage_list = np.array([0.5, 0.3, 0.2])
+        usage = Usage(usage_list)
+        assert np.array_equal(usage.usage_list, usage_list)
+
+    def test_usage_creation_invalid_sum(self):
+        usage_list = np.array([0.5, 0.3, 0.3])  # sum > 1
+        with pytest.raises(Exception, match="使用率は合計100%にする"):
+            Usage(usage_list)
+
+
+class TestUsageDynamics:
+    def test_usage_dynamics_creation(self):
+        win_prob = np.array([[50, 60, 30], [40, 50, 80], [70, 20, 50]])
+        nash = [0.5, 0.333333333, 0.1666666666]
+        pool = Pool(win_prob=win_prob, nash=nash)
+        usage_list = np.array([0.5, 0.3, 0.2])
+        init_usage = Usage(usage_list)
+        calc = LinearCalc()
+        dynamics = UsageDynamics(usage=[init_usage], calc_type=calc, pool=pool)
+        assert dynamics.tournament_n == 1
+        assert dynamics.get_init_usage() == init_usage
+
+    def test_get_inner_dynamics(self):
+        win_prob = np.array([[50, 60, 30], [40, 50, 80], [70, 20, 50]])
+        nash = [0.5, 0.333333333, 0.1666666666]
+        pool = Pool(win_prob=win_prob, nash=nash)
+        usage_list = np.array([0.5, 0.3, 0.2])
+        init_usage = Usage(usage_list)
+        calc = LinearCalc()
+        usage_list2 = np.array([0.4, 0.4, 0.2])
+        usage2 = Usage(usage_list2)
+        dynamics = UsageDynamics(usage=[init_usage, usage2], calc_type=calc, pool=pool)
+        inner = dynamics.get_inner_dynamics(slice(0, 1))
+        assert inner.tournament_n == 1
+        assert inner.usage == [init_usage]

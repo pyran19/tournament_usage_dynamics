@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass,replace
+from typing import TYPE_CHECKING
 
-from usage_ratio import Usage 
-from calc.calc import Calculator
-from pool.pool import Pool
+if TYPE_CHECKING:
+    from usage.usage_ratio import Usage
+    from calc.calc import Calculator
+    from pool.pool import Pool
 
 @dataclass
 class UsageDynamics:
