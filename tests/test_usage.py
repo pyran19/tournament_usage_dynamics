@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 from usage.usage_ratio import Usage
-from usage.dynamics import UsageDynamics
+from usage.dynamics import UsageDynamics, JsonReader
 from pool.pool import Pool
 from calc.calc import LinearCalc
 
@@ -43,3 +43,18 @@ class TestUsageDynamics:
         inner = dynamics.get_inner_dynamics(slice(0, 1))
         assert inner.tournament_n == 1
         assert inner.usage == [init_usage]
+
+
+class TestJsonReader:
+    def test_get_usage_dynamics(self):
+        reader = JsonReader()
+        dynamics = reader.get_usage_dynamics("nash")
+        expected_win_prob = np.array([[50, 60, 30], [40, 50, 80], [70, 20, 50]])
+        expected_nash = [0.5, 0.333333333, 0.1666666666]
+        expected_usage = np.array([0.5, 0.333333333, 0.1666666666])
+        assert np.array_equal(dynamics.pool.win_prob, expected_win_prob)
+        assert dynamics.pool.nash == expected_nash
+        assert len(dynamics.usage) == 4
+        for usage in dynamics.usage:
+            assert np.allclose(usage.usage_list, expected_usage)
+        assert isinstance(dynamics.calc_type, LinearCalc)

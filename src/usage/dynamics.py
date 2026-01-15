@@ -3,10 +3,18 @@ from __future__ import annotations
 from dataclasses import dataclass,replace
 from typing import TYPE_CHECKING
 
+import json
+import numpy as np
+from pathlib import Path
+
 if TYPE_CHECKING:
     from usage.usage_ratio import Usage
     from calc.calc import Calculator
     from pool.pool import Pool
+
+from calc.calc import LinearCalc
+from usage.usage_ratio import Usage
+from pool.pool import JsonReader as PoolJsonReader
 
 @dataclass
 class UsageDynamics:
@@ -32,3 +40,15 @@ class UsageDynamics:
         """
         self.tournament_n=len(self.usage[s])
         return  replace(self, usage=self.usage[s])
+
+
+class JsonReader:
+    def get_usage_dynamics(self, key: str) -> UsageDynamics:
+        currentdir = Path(__file__).parent
+        with open(currentdir / "example.json") as f:
+            data = json.load(f)[key]
+        pool_key = data["pool"]
+        pool = PoolJsonReader().get_pool(pool_key)
+        usages = [Usage(np.array(u)) for u in data["usage"]]
+        calc = LinearCalc()
+        return UsageDynamics(usage=usages, calc_type=calc, pool=pool)

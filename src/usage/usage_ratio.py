@@ -9,5 +9,5 @@ class Usage:
         self.check()
 
     def check(self):
-        if sum(self.usage_list) != 1:  # TODO 精度を考慮する
+        if not np.isclose(sum(self.usage_list), 1.0):
             raise Exception("使用率は合計100%にする")
