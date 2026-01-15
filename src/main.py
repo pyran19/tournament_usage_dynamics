@@ -1,10 +1,23 @@
+from pool.pool import get_pool
+from calc.calc import LinearCalc
+from usage.dynamics import get_usage
+from graph.abs_dynamics import AbsVisualiser
+
 
 ## 利得と初期値に対して比較結果を出力
 
 def main():
-    repository=PoolRepositry("xxx.csv")
-    pool=repository.get_param().get_pool()
-    initial_usage = repository.get_param().get_usage()
+    pool=get_pool("123")
+    init_usage=get_usage("nash")
+
+    depth=4
+
+    calculator=LinearCalc()
+    dynamics=calculator.calc(init_usage=init_usage,pool=pool,depth=depth)
+
+    visualizer=AbsVisualiser(dynamics)
+    visualizer.show()
+    #visualizer.save_png()
 
 
 

@@ -52,3 +52,8 @@ class JsonReader:
         usages = [Usage(np.array(u)) for u in data["usage"]]
         calc = LinearCalc()
         return UsageDynamics(usage=usages, calc_type=calc, pool=pool)
+
+
+def get_usage(key):
+    reader=JsonReader()
+    return reader.get_usage_dynamics(key)[0]
