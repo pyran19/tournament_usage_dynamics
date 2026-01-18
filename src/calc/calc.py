@@ -3,6 +3,7 @@ from __future__ import annotations
 from abc import ABC,abstractmethod
 from typing import TYPE_CHECKING
 from copy import copy
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -11,34 +12,25 @@ if TYPE_CHECKING:
     from usage.dynamics import UsageDynamics
     from pool.pool import Pool
 
+@dataclass
+class CalcResult:
+    """全ての近似手法の基底結果クラス"""
+    usage_dynamics: UsageDynamics
+
 class Calculator(ABC):
     @abstractmethod
-    def calc(self,init_usage:Usage,pool:Pool,depth:int)->UsageDynamics:
+    def calc(self,init_usage:Usage,pool:Pool,depth:int)->CalcResult:
         pass
 
 
-class LinearCalc(Calculator):
-    def calc(self,init_usage,pool,depth):
-        from usage.dynamics import UsageDynamics
-        from usage.usage_ratio import Usage
-        dynamics=[init_usage] # ちゃんと計算式に差し替え
-        # 適切にBを定めてからBの連続作用として推移を計算。
-        # 一旦単位行列で仮置きして推移の計算ロジックを確認
-        B=np.array([
-            [1,0,0],
-            [0,1,0],
-            [0,0,1],
-        ])
-
-        current_usage = init_usage.usage_list
-        for i in range(depth):
-            current_usage = B.dot(current_usage)
-            dynamics.append(Usage(current_usage))
-        return UsageDynamics(usage=dynamics, calc_type=self, pool=pool)
+@dataclass
+class StrictCalcResult(CalcResult):
+    """厳密法の結果"""
+    pass
 
 
 class StrictCalc(Calculator):
-    def calc(self,init_usage,pool,depth:int):
+    def calc(self,init_usage,pool,depth:int)->StrictCalcResult:
         """
         アダマール積を使った厳密な使用率推移
 
@@ -59,4 +51,5 @@ class StrictCalc(Calculator):
             old_usage = copy(new_usage)
             new_usage = copy(new_usage)
 
-        return UsageDynamics(usage=dynamics, calc_type=self, pool=pool)
+        usage_dynamics = UsageDynamics(usage=dynamics, calc_type=self, pool=pool)
+        return StrictCalcResult(usage_dynamics=usage_dynamics)

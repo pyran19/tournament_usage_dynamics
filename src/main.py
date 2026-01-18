@@ -1,7 +1,7 @@
 from pool.pool import get_pool
-from calc.calc import LinearCalc
+from calc.linear import LinearCalc
 from usage.dynamics import get_usage
-from graph.abs_dynamics import AbsVisualiser
+from graph.abs_dynamics import AbsVisualizer
 
 
 ## 利得と初期値に対して比較結果を出力
@@ -13,9 +13,9 @@ def main():
     depth=4
 
     calculator=LinearCalc()
-    dynamics=calculator.calc(init_usage=init_usage,pool=pool,depth=depth)
+    result=calculator.calc(init_usage=init_usage,pool=pool,depth=depth)
 
-    visualizer=AbsVisualiser(dynamics)
+    visualizer=AbsVisualizer(result.usage_dynamics)
     visualizer.show()
     #visualizer.save_png()
 
