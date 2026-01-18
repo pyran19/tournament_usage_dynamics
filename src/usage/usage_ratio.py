@@ -11,3 +11,5 @@ class Usage:
     def check(self):
         if not np.isclose(sum(self.usage_list), 1.0):
             raise Exception("使用率は合計100%にする")
+
+    ## 以下Usage同士のベクトル演算をusage_list同士の演算として一通り実装する

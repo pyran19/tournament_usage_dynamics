@@ -1,42 +1,69 @@
 import numpy as np
+
 import pytest
-from calc.calc import LinearCalc, StrictCalc
+from calc.calc import StrictCalc
+from calc.linear import LinearCalc
 from usage.usage_ratio import Usage
 from usage.dynamics import UsageDynamics
-from pool.pool import Pool
+from pool.pool import Pool, get_pool
 
 
 class TestLinearCalc:
     def test_calc(self):
-        win_prob = np.array([[0.5, 0.6, 0.3], [0.4, 0.5, 0.8], [0.7, 0.2, 0.5]])
-        nash = [0.5, 0.333333333, 0.1666666666]
-        pool = Pool(win_prob=win_prob, nash=nash)
-        usage_list = np.array([0.5, 0.3, 0.2])
-        init_usage = Usage(usage_list)
+        # win_prob = np.array([[0.5, 0.6, 0.3], [0.4, 0.5, 0.8], [0.7, 0.2, 0.5]])
+        # nash = [0.5, 0.333333333, 0.1666666666]
+        # pool = Pool(win_prob=win_prob, nash=nash)
+        pool = get_pool("123")
+        usage = Usage(pool.nash)
         calc = LinearCalc()
-        dynamics = calc.calc(init_usage, pool, 1)
+        result = calc.calc(init_usage=usage, pool=pool, depth=1)
+        dynamics=result.usage_dynamics
         assert isinstance(dynamics, UsageDynamics)
         # B is identity matrix, so usage remains the same
-        expected_usage = [init_usage, init_usage]
         assert len(dynamics.usage) == 2
-        assert np.allclose(dynamics.usage[0].usage_list, init_usage.usage_list)
-        assert np.allclose(dynamics.usage[1].usage_list, init_usage.usage_list)
+        assert np.allclose(dynamics.usage[0].usage_list, usage.usage_list)
+        assert np.allclose(dynamics.usage[1].usage_list, usage.usage_list)
         assert dynamics.calc_type == calc
         assert dynamics.pool == pool
+    @pytest.mark.skip("未実装のため実装後テストを有効化")
+    def test_makematrix(self):
+        pool = get_pool("123") 
+        calc=LinearCalc()
+        result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
+        B=result.jacobian
+        expectedB=np.array(
+            [
+                [1.33333, 0.6666667,0],
+                [0,11.333333,0.6666667],
+                [0.6666667,0,1.33333333]
+            ]
+        )
+        assert np.allclose(B,expectedB)
+
+    @pytest.mark.skip("未実装のため実装後テストを有効化")
+    def test_eigen(self):
+        pool = get_pool("123") 
+        calc=LinearCalc()
+        result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
+        eigen=result.eigen_values
+        ROOT3=1.7320508
+        expected_eigen=[2,complex(1,1j/ROOT3),complex(1,-1j/ROOT3)]
+        assert np.allclose(eigen,expected_eigen)
 
 
 class TestStrictCalc:
     def test_calc(self):
-        win_prob = np.array([[0.5, 0.6, 0.3], [0.4, 0.5, 0.8], [0.7, 0.2, 0.5]])
-        nash = [0.5, 0.333333333, 0.1666666666]
-        pool = Pool(win_prob=win_prob, nash=nash)
-        usage_list = np.array([0.5, 0.3, 0.2])
-        init_usage = Usage(usage_list)
+        # win_prob = np.array([[0.5, 0.6, 0.3], [0.4, 0.5, 0.8], [0.7, 0.2, 0.5]])
+        # nash = [0.5, 0.333333333, 0.1666666666]
+        # pool = Pool(win_prob=win_prob, nash=nash)
+        pool = get_pool("123")
+        init_usage = Usage(pool.nash)
         calc = StrictCalc()
-        dynamics = calc.calc(init_usage, pool, 1)
+        result = calc.calc(init_usage, pool, 1)
+        dynamics=result.usage_dynamics
         assert isinstance(dynamics, UsageDynamics)
         # Calculate expected second usage
-        Au = np.dot(win_prob, usage_list)
+        Au = np.dot(pool.win_prob, init_usage.usage_list)
         assert len(dynamics.usage) == 2
         assert np.allclose(dynamics.usage[0].usage_list, init_usage.usage_list)
         assert dynamics.calc_type == calc

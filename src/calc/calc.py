@@ -16,6 +16,15 @@ if TYPE_CHECKING:
 class CalcResult:
     """全ての近似手法の基底結果クラス"""
     usage_dynamics: UsageDynamics
+    condition:  Condition
+
+@dataclass
+class Condition:
+    """
+    計算条件
+    usageが推移しても変動しないもの
+    """
+    pass
 
 class Calculator(ABC):
     @abstractmethod
@@ -52,4 +61,4 @@ class StrictCalc(Calculator):
             new_usage = copy(new_usage)
 
         usage_dynamics = UsageDynamics(usage=dynamics, calc_type=self, pool=pool)
-        return StrictCalcResult(usage_dynamics=usage_dynamics)
+        return StrictCalcResult(usage_dynamics=usage_dynamics, condition=Condition())

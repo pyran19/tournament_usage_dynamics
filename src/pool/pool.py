@@ -11,7 +11,7 @@ class Pool:
     win_prob:np.ndarray  # 将来的にはWinProbabilityクラスにすることも検討。現状ndarrayのままで十分
     #eigen_val:list[float]
     #eigen_vec:list[list[float]]
-    nash:list[float]
+    nash:np.ndarray
 
 # 利得行列
 class WinProbability:
@@ -23,12 +23,12 @@ class WinProbability:
         self.prob += vec
 
 class JsonReader():
-    def get_pool(self,key):
+    def get_pool(self,key) -> Pool:
         currentdir=Path(__file__).parent
         with open(currentdir/"example.json") as f:
             data=json.load(f)[key]
         return Pool(win_prob=np.array(data["win_prob"]), nash=data["nash"])
 
-def get_pool(key):
+def get_pool(key) -> Pool:
     reader=JsonReader()
-    return reader(key)
+    return reader.get_pool(key)

@@ -3,7 +3,7 @@ import pytest
 from usage.usage_ratio import Usage
 from usage.dynamics import UsageDynamics, JsonReader
 from pool.pool import Pool
-from calc.calc import LinearCalc
+from calc.linear import LinearCalc
 
 
 class TestUsage:

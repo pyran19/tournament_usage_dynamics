@@ -12,7 +12,6 @@ if TYPE_CHECKING:
     from calc.calc import Calculator
     from pool.pool import Pool
 
-from calc.calc import LinearCalc
 from usage.usage_ratio import Usage
 from pool.pool import JsonReader as PoolJsonReader
 
@@ -44,6 +43,7 @@ class UsageDynamics:
 
 class JsonReader:
     def get_usage_dynamics(self, key: str) -> UsageDynamics:
+        from calc.linear import LinearCalc
         currentdir = Path(__file__).parent
         with open(currentdir / "example.json") as f:
             data = json.load(f)[key]
