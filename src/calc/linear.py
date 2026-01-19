@@ -31,7 +31,7 @@ class LinearCalc(Calculator):
         # 一旦単位行列で仮置きして推移の計算ロジックを確認
 
         # 固有値・固有ベクトルを計算
-        self.calc_jacobian()
+        self.calc_jacobian(A=pool.win_prob)
         self.calc_eigen()
 
         current_usage = init_usage
@@ -50,13 +50,25 @@ class LinearCalc(Calculator):
             usage_dynamics=usage_dynamics,
             condition=cond
         )
-    def calc_jacobian(self):
+    def calc_jacobian(self,A:np.ndarray):
+        """
+        一次近似による変換行列を計算
+        u'= Bu  なるBを求める
+        u'_i= sum_j (delta_ij u_j + v_i A_ij u_j)
+        なので
+        B=単位行列+vA
+        """
+        n=len(A)
+        unit_matrix=np.eye(n)
         # 実装中なので仮の値を設定
         self.jacobian=np.array([
             [1,0,0],
             [0,1,0],
             [0,0,1],
         ])
+
+        B=unit_matrix
+
     def calc_eigen(self):
         # 実装中なので仮の値を設定
         self.eigen_values= [0,1,2]
