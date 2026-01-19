@@ -63,7 +63,6 @@ class LinearCalc(Calculator):
             raise Exception("勝率行列Aは正方行列である必要があります")
         n=np.shape(A)[0]
         unit_matrix=np.eye(n)
-        # 実装中なので仮の値を設定
         self.jacobian=unit_matrix + 2*np.dot(np.diag(nash),A)
 
     def calc_eigen(self):

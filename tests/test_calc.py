@@ -6,7 +6,7 @@ from calc.linear import LinearCalc
 from usage.usage_ratio import NormalizedUsage
 from usage.dynamics import UsageDynamics
 from pool.pool import Pool
-from pool_reader import get_pool_from_json
+from pool_reader import get_pool_from_json, get_linear_data_from_json
 
 
 class TestLinearCalc:
@@ -28,25 +28,20 @@ class TestLinearCalc:
         assert dynamics.pool == pool
     def test_makematrix(self):
         pool = get_pool_from_json("janken") 
+        linear_data = get_linear_data_from_json("janken")
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
         B=result.condition.jacobian
-        expectedB=np.array(
-            [
-                [1.3333333333, 0.6666666667, 0],
-                [0           , 1.3333333333, 0.66666666667],
-                [0.6666666667, 0           , 1.33333333333]
-            ]
-        )
+        expectedB=np.array(linear_data["jacobian"])
         assert np.allclose(B,expectedB)
 
     def test_eigen(self):
         pool = get_pool_from_json("janken") 
+        linear_data = get_linear_data_from_json("janken")
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
         eigen=result.condition.eigen_values
-        ROOT3=1.7320508075
-        expected_eigen=[2,complex(1,1j/ROOT3),complex(1,-1j/ROOT3)]
+        expected_eigen=[complex(ev["real"], ev["imag"]) for ev in linear_data["eigen_values"]]
         assert np.allclose(eigen,expected_eigen)
 
 
