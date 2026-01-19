@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from usage.usage_ratio import Usage
+from usage.usage_ratio import Usage, NormalizedUsage
 from usage.dynamics import UsageDynamics, JsonReader
 from pool.pool import Pool
 from calc.linear import LinearCalc
@@ -15,7 +15,7 @@ class TestUsage:
     def test_usage_creation_invalid_sum(self):
         usage_list = np.array([0.5, 0.3, 0.3])  # sum > 1
         with pytest.raises(Exception, match="使用率は合計100%にする"):
-            Usage(usage_list)
+            NormalizedUsage(usage_list)
 
 
 class TestUsageDynamics:
@@ -50,10 +50,10 @@ class TestJsonReader:
         reader = JsonReader()
         dynamics = reader.get_usage_dynamics("nash")
         expected_win_prob = np.array([[0.50, 0.60, 0.30], [0.40, 0.50, 0.80], [0.70, 0.20, 0.50]])
-        expected_nash = [0.5, 0.333333333, 0.1666666666]
+        expected_nash = np.array([0.5, 0.333333333, 0.1666666666])
         expected_usage = np.array([0.5, 0.333333333, 0.1666666666])
         assert np.array_equal(dynamics.pool.win_prob, expected_win_prob)
-        assert dynamics.pool.nash == expected_nash
+        assert np.array_equal(dynamics.pool.nash, expected_nash)
         assert len(dynamics.usage) == 4
         for usage in dynamics.usage:
             assert np.allclose(usage.usage_list, expected_usage)

@@ -49,7 +49,7 @@ class StrictCalc(Calculator):
         from usage.usage_ratio import Usage
         dynamics=[init_usage] # ちゃんと計算式に差し替え
 
-        n=len(init_usage.usage_list)
+        n=len(init_usage)
         new_usage=copy(init_usage.usage_list)
         old_usage=copy(init_usage.usage_list)
         for _ in range(depth):

@@ -6,10 +6,51 @@ import numpy as np
 class Usage:
     def __init__(self, usage:np.ndarray ):
         self.usage_list=usage
-        self.check()
 
-    def check(self):
+    def __add__(self, other: Usage) -> Usage:
+        """Usage同士の加算"""
+        if isinstance(other, Usage):
+            return Usage(self.usage_list + other.usage_list)
+        return Usage(self.usage_list + other)
+
+    def __sub__(self, other: Usage) -> Usage:
+        """Usage同士の減算"""
+        if isinstance(other, Usage):
+            return Usage(self.usage_list - other.usage_list)
+        return Usage(self.usage_list - other)
+
+    def __mul__(self, scalar) -> Usage:
+        """Usageのスカラー倍"""
+        return Usage(self.usage_list * scalar)
+
+    def __rmul__(self, scalar) -> Usage:
+        """右からのスカラー倍"""
+        return Usage(scalar * self.usage_list)
+
+    def __truediv__(self, scalar) -> Usage:
+        """Usageのスカラー除算"""
+        return Usage(self.usage_list / scalar)
+
+    def __eq__(self, other) -> bool:
+        """Usage同士の等価性チェック"""
+        if isinstance(other, Usage):
+            return np.allclose(self.usage_list, other.usage_list)
+        return np.allclose(self.usage_list, other)
+
+    def __repr__(self) -> str:
+        return f"Usage({self.usage_list})"
+
+    def __str__(self) -> str:
+        return str(self.usage_list)
+
+    def __len__(self) -> int:
+        return len(self.usage_list)
+
+class NormalizedUsage(Usage):
+    def __init__(self,usage:np.ndarray):
+        super().__init__(usage)
+        self.check_normalize()
+
+    def check_normalize(self):
         if not np.isclose(sum(self.usage_list), 1.0):
             raise Exception("使用率は合計100%にする")
-
-    ## 以下Usage同士のベクトル演算をusage_list同士の演算として一通り実装する

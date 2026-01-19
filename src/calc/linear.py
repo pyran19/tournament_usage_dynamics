@@ -6,7 +6,7 @@ import numpy as np
 
 from .calc import Calculator, CalcResult ,Condition
 from usage.dynamics import UsageDynamics
-from usage.usage_ratio import Usage
+from usage.usage_ratio import Usage, NormalizedUsage
 
 
 @dataclass
@@ -37,7 +37,7 @@ class LinearCalc(Calculator):
         current_usage = init_usage.usage_list
         for i in range(depth):
             current_usage = self.jacobian.dot(current_usage)
-            dynamics.append(Usage(current_usage))
+            dynamics.append(NormalizedUsage(current_usage))
         
         usage_dynamics = UsageDynamics(usage=dynamics, calc_type=self, pool=pool)
 
