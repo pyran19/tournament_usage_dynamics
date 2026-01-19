@@ -6,14 +6,11 @@ from calc.linear import LinearCalc
 from usage.usage_ratio import NormalizedUsage
 from usage.dynamics import UsageDynamics
 from pool.pool import Pool
-from pool_reader import get_pool_from_json
+from pool_reader import get_pool_from_json, get_linear_data_from_json
 
 
 class TestLinearCalc:
     def test_calc(self):
-        # win_prob = np.array([[0.5, 0.6, 0.3], [0.4, 0.5, 0.8], [0.7, 0.2, 0.5]])
-        # nash = [0.5, 0.333333333, 0.1666666666]
-        # pool = Pool(win_prob=win_prob, nash=nash)
         pool = get_pool_from_json("123")
         usage = NormalizedUsage(pool.nash)
         calc = LinearCalc()
@@ -26,37 +23,59 @@ class TestLinearCalc:
         assert np.allclose(dynamics.usage[1].usage_list, usage.usage_list)
         assert dynamics.calc_type == calc
         assert dynamics.pool == pool
-    @pytest.mark.skip("未実装のため実装後テストを有効化")
     def test_makematrix(self):
-        pool = get_pool_from_json("123") 
+        pool = get_pool_from_json("janken") 
+        linear_data = get_linear_data_from_json("janken")
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
         B=result.condition.jacobian
-        expectedB=np.array(
-            [
-                [1.33333, 0.6666667,0],
-                [0,11.333333,0.6666667],
-                [0.6666667,0,1.33333333]
-            ]
-        )
+        expectedB=np.array(linear_data["jacobian"])
         assert np.allclose(B,expectedB)
 
-    @pytest.mark.skip("未実装のため実装後テストを有効化")
     def test_eigen(self):
-        pool = get_pool_from_json("123") 
+        pool = get_pool_from_json("janken") 
+        linear_data = get_linear_data_from_json("janken")
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
         eigen=result.condition.eigen_values
-        ROOT3=1.7320508
-        expected_eigen=[2,complex(1,1j/ROOT3),complex(1,-1j/ROOT3)]
-        assert np.allclose(eigen,expected_eigen)
+        expected_eigen=[complex(ev["real"], ev["imag"]) for ev in linear_data["eigen_values"]]
+        
+        # 固有値の順番が保証されてないので総当たり
+        patterns = {
+            "order123": np.allclose(eigen[0],expected_eigen[0]) and np.allclose(eigen[1],expected_eigen[1]) and np.allclose(eigen[2],expected_eigen[2]),
+            "order132": np.allclose(eigen[0],expected_eigen[0]) and np.allclose(eigen[1],expected_eigen[2]) and np.allclose(eigen[2],expected_eigen[1]),
+            "order213": np.allclose(eigen[0],expected_eigen[1]) and np.allclose(eigen[1],expected_eigen[0]) and np.allclose(eigen[2],expected_eigen[2]),
+            "order231": np.allclose(eigen[0],expected_eigen[1]) and np.allclose(eigen[1],expected_eigen[2]) and np.allclose(eigen[2],expected_eigen[0]),
+            "order312": np.allclose(eigen[0],expected_eigen[2]) and np.allclose(eigen[1],expected_eigen[0]) and np.allclose(eigen[2],expected_eigen[1]),
+            "order321": np.allclose(eigen[0],expected_eigen[2]) and np.allclose(eigen[1],expected_eigen[1]) and np.allclose(eigen[2],expected_eigen[0]),
+        }
+        
+        passed = [name for name, result in patterns.items() if result]
+        assert passed, f"No matching eigen value order found.\nResults:\n" + "\n".join(f"  {name}: {result}" for name, result in patterns.items())
 
+    def test_eigen2(self):
+        pool = get_pool_from_json("123") 
+        linear_data = get_linear_data_from_json("123")
+        calc=LinearCalc()
+        result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
+        eigen=result.condition.eigen_values
+        expected_eigen=[complex(ev["real"], ev["imag"]) for ev in linear_data["eigen_values"]]
+        
+        # 固有値の順番が保証されてないので総当たり
+        patterns = {
+            "order123": np.allclose(eigen[0],expected_eigen[0]) and np.allclose(eigen[1],expected_eigen[1]) and np.allclose(eigen[2],expected_eigen[2]),
+            "order132": np.allclose(eigen[0],expected_eigen[0]) and np.allclose(eigen[1],expected_eigen[2]) and np.allclose(eigen[2],expected_eigen[1]),
+            "order213": np.allclose(eigen[0],expected_eigen[1]) and np.allclose(eigen[1],expected_eigen[0]) and np.allclose(eigen[2],expected_eigen[2]),
+            "order231": np.allclose(eigen[0],expected_eigen[1]) and np.allclose(eigen[1],expected_eigen[2]) and np.allclose(eigen[2],expected_eigen[0]),
+            "order312": np.allclose(eigen[0],expected_eigen[2]) and np.allclose(eigen[1],expected_eigen[0]) and np.allclose(eigen[2],expected_eigen[1]),
+            "order321": np.allclose(eigen[0],expected_eigen[2]) and np.allclose(eigen[1],expected_eigen[1]) and np.allclose(eigen[2],expected_eigen[0]),
+        }
+        
+        passed = [name for name, result in patterns.items() if result]
+        assert passed, f"No matching eigen value order found.\nResults:\n" + "\n".join(f"  {name}: {result}" for name, result in patterns.items())
 
 class TestStrictCalc:
     def test_calc(self):
-        # win_prob = np.array([[0.5, 0.6, 0.3], [0.4, 0.5, 0.8], [0.7, 0.2, 0.5]])
-        # nash = [0.5, 0.333333333, 0.1666666666]
-        # pool = Pool(win_prob=win_prob, nash=nash)
         pool = get_pool_from_json("123")
         init_usage = NormalizedUsage(pool.nash)
         calc = StrictCalc()

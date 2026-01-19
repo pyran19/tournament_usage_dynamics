@@ -31,18 +31,19 @@ class LinearCalc(Calculator):
         # 一旦単位行列で仮置きして推移の計算ロジックを確認
 
         # 固有値・固有ベクトルを計算
-        self.calc_jacobian(A=pool.win_prob)
+        self.calc_jacobian(A=pool.win_prob,nash=pool.nash)
         self.calc_eigen()
 
         current_usage = init_usage
         for i in range(depth):
-            current_usage = self.jacobian.dot(current_usage)
+            du=current_usage - pool.nash
+            current_usage = pool.nash + self.jacobian.dot(du)
             dynamics.append(NormalizedUsage(current_usage))
         
         usage_dynamics = UsageDynamics(usage=dynamics, calc_type=self, pool=pool)
 
         cond = LinearCondition(
-            jacobian=self.get_jacobian,
+            jacobian=self.get_jacobian(),
             eigen_values=self.get_eigen_val(),
             eigen_vectors=self.get_eigen_vec()
         )
@@ -50,7 +51,7 @@ class LinearCalc(Calculator):
             usage_dynamics=usage_dynamics,
             condition=cond
         )
-    def calc_jacobian(self,A:np.ndarray):
+    def calc_jacobian(self,A:np.ndarray, nash:np.ndarray):
         """
         一次近似による変換行列を計算
         u'= Bu  なるBを求める
@@ -58,47 +59,25 @@ class LinearCalc(Calculator):
         なので
         B=単位行列+vA
         """
-        n=len(A)
+        if A.shape[0] != A.shape[1]:
+            raise Exception("勝率行列Aは正方行列である必要があります")
+        n=np.shape(A)[0]
         unit_matrix=np.eye(n)
-        # 実装中なので仮の値を設定
-        self.jacobian=np.array([
-            [1,0,0],
-            [0,1,0],
-            [0,0,1],
-        ])
-
-        B=unit_matrix
+        self.jacobian=unit_matrix + 2*np.dot(np.diag(nash),A)
 
     def calc_eigen(self):
-        # 実装中なので仮の値を設定
-        self.eigen_values= [0,1,2]
-        self.eigen_vectors=[np.array([1,0,0])]
+        """
+        ヤコビアン行列の固有値と固有ベクトルを計算
+        複素固有値を持つため、複素数の配列として返す
+        """
+        eigen_values, eigen_vectors = np.linalg.eig(self.jacobian)
+        # 固有値を複素数として保存
+        self.eigen_values = eigen_values.astype(complex)
+        # 固有ベクトルは列ベクトルとしてリストで保存
+        self.eigen_vectors = [eigen_vectors[:, i] for i in range(eigen_vectors.shape[1])]
     def get_jacobian(self) -> np.ndarray:
         return self.jacobian
     def get_eigen_val(self) -> list[complex]:
         return self.eigen_values
     def get_eigen_vec(self) -> list:
         return self.eigen_vectors
-
-# class Jacobian:
-#     def __init__(self,matrix:np.ndarray):
-#         self.matrix=matrix
-#         self.eigen_value= []
-#         self.eigen_vector=[]
-
-#     def calc_eigen(self):
-#         """
-#         固有値を計算してself.eigen_valueとself.eigen.vectorとして保持。
-#         """
-#         # 実装中なので仮の値を設定
-#         self.eigen_value= [0,1,2]
-#         self.eigen_vector=[np.array([1,0,0])]
-
-#     def get_eigen_val(self) -> list[complex]:
-#         if self.eigen_value==[]:
-#             self.calc_eigen()
-#         return self.eigen_value
-#     def get_eigen_vec(self) -> list[np.ndarray]:
-#         if self.eigen_vector==[]:
-#             self.calc_eigen()
-#         return self.eigen_vector

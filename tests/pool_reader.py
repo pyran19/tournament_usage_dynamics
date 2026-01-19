@@ -35,3 +35,12 @@ def get_pool_from_json(key: str) -> Pool:
     """テスト用ヘルパー関数: jsonからPoolを読み込む"""
     reader = PoolJsonReader()
     return reader.get_pool(key)
+
+
+
+def get_linear_data_from_json(key: str) -> dict:
+    """テスト用: jsonからlinear（ヤコビアンと固有値）を読み込む"""
+    data_dir = Path(__file__).parent.parent / "data" / key
+    with open(data_dir / "winprob.json") as f:
+        data = json.load(f)
+    return data.get("linear")
