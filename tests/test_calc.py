@@ -33,9 +33,9 @@ class TestLinearCalc:
         B=result.condition.jacobian
         expectedB=np.array(
             [
-                [1.33333, 0.6666667,0],
-                [0,1.333333,0.6666667],
-                [0.6666667,0,1.33333333]
+                [1.3333333333, 0.6666666667, 0],
+                [0           , 1.3333333333, 0.66666666667],
+                [0.6666666667, 0           , 1.33333333333]
             ]
         )
         assert np.allclose(B,expectedB)

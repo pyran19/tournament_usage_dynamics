@@ -64,7 +64,7 @@ class LinearCalc(Calculator):
         n=np.shape(A)[0]
         unit_matrix=np.eye(n)
         # 実装中なので仮の値を設定
-        self.jacobian=unit_matrix + np.dot(np.diag(nash),A)
+        self.jacobian=unit_matrix + 2*np.dot(np.diag(nash),A)
 
     def calc_eigen(self):
         # 実装中なので仮の値を設定
@@ -76,26 +76,3 @@ class LinearCalc(Calculator):
         return self.eigen_values
     def get_eigen_vec(self) -> list:
         return self.eigen_vectors
-
-# class Jacobian:
-#     def __init__(self,matrix:np.ndarray):
-#         self.matrix=matrix
-#         self.eigen_value= []
-#         self.eigen_vector=[]
-
-#     def calc_eigen(self):
-#         """
-#         固有値を計算してself.eigen_valueとself.eigen.vectorとして保持。
-#         """
-#         # 実装中なので仮の値を設定
-#         self.eigen_value= [0,1,2]
-#         self.eigen_vector=[np.array([1,0,0])]
-
-#     def get_eigen_val(self) -> list[complex]:
-#         if self.eigen_value==[]:
-#             self.calc_eigen()
-#         return self.eigen_value
-#     def get_eigen_vec(self) -> list[np.ndarray]:
-#         if self.eigen_vector==[]:
-#             self.calc_eigen()
-#         return self.eigen_vector
