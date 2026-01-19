@@ -13,7 +13,6 @@ if TYPE_CHECKING:
     from pool.pool import Pool
 
 from usage.usage_ratio import Usage
-from pool.pool import JsonReader as PoolJsonReader
 
 @dataclass
 class UsageDynamics:
@@ -41,19 +40,26 @@ class UsageDynamics:
         return  replace(self, usage=self.usage[s])
 
 
-class JsonReader:
-    def get_usage_dynamics(self, key: str) -> UsageDynamics:
-        from calc.linear import LinearCalc
-        currentdir = Path(__file__).parent
-        with open(currentdir / "example.json") as f:
+class UsageJsonReader:
+    """初期usageのみをjsonから読み込む"""
+    
+    def get_init_usage(self, key: str):
+        """
+        jsonから初期usageを読み込む
+        usageの第1配列のみを抽出（以降の推移は計算で導出）
+        
+        :param key: jsonファイル内のキー
+        :return: 初期Usage
+        """
+        data_dir = Path(__file__).parent.parent.parent / "data"
+        with open(data_dir / "usage.json") as f:
             data = json.load(f)[key]
-        pool_key = data["pool"]
-        pool = PoolJsonReader().get_pool(pool_key)
-        usages = [Usage(np.array(u)) for u in data["usage"]]
-        calc = LinearCalc()
-        return UsageDynamics(usage=usages, calc_type=calc, pool=pool)
+        
+        init_usage_array = data["usage"][0]
+        return Usage(np.array(init_usage_array))
 
 
-def get_usage(key):
-    reader=JsonReader()
-    return reader.get_usage_dynamics(key)[0]
+def get_init_usage(key: str):
+    """本番用: 初期usageを読み込む"""
+    reader = UsageJsonReader()
+    return reader.get_init_usage(key)

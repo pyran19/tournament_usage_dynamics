@@ -1,9 +1,10 @@
 import numpy as np
 import pytest
 from usage.usage_ratio import Usage, NormalizedUsage
-from usage.dynamics import UsageDynamics, JsonReader
+from usage.dynamics import UsageDynamics
 from pool.pool import Pool
 from calc.linear import LinearCalc
+from test_usage_dynamics_reader import get_usage_dynamics_from_json
 
 
 class TestUsage:
@@ -45,10 +46,10 @@ class TestUsageDynamics:
         assert inner.usage == [init_usage]
 
 
-class TestJsonReader:
+class TestUsageDynamicsJsonReading:
     def test_get_usage_dynamics(self):
-        reader = JsonReader()
-        dynamics = reader.get_usage_dynamics("nash")
+        """jsonからUsageDynamicsを読み込むテスト"""
+        dynamics = get_usage_dynamics_from_json("nash")
         expected_win_prob = np.array([[0.50, 0.60, 0.30], [0.40, 0.50, 0.80], [0.70, 0.20, 0.50]])
         expected_nash = np.array([0.5, 0.333333333, 0.1666666666])
         expected_usage = np.array([0.5, 0.333333333, 0.1666666666])

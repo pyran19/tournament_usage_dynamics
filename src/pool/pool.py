@@ -14,21 +14,37 @@ class Pool:
 
 # あとで適当なクラスのメソッドとしてコピペ
 def calc_nash(pool):
-    game=Game(A=pool.win_prob)
-    eps=game.support_enumeration
-    return eps[0]
+    game = Game(pool.win_prob)
+    # support_enumerationはジェネレータを返すので、最初のナッシュ均衡を取得
+    equilibria = list(game.support_enumeration())
+    if equilibria:
+        # 最初のプレイヤーの混合戦略を返す
+        return equilibria[0][0]
+    return None
 
 
+class PoolJsonReader:
+    """win_probのみをjsonから読み込む"""
+    
+    def get_pool(self, key: str) -> Pool:
+        """
+        jsonからwin_probを読み込んでPoolを作成
+        ナッシュ均衡は計算で導出される
+        
+        :param key: jsonファイル内のキー
+        :return: 読み込んだPool（nashは計算で導出）
+        """
+        data_dir = Path(__file__).parent.parent.parent / "data"
+        with open(data_dir / "pool.json") as f:
+            data = json.load(f)[key]
+        
+        win_prob = np.array(data["win_prob"])
+        nash = calc_nash(Pool(win_prob=win_prob, nash=np.array([0] * len(win_prob))))
+        
+        return Pool(win_prob=win_prob, nash=nash)
 
-# TODO:ファイルからのnash読み込みは本来テスト用の機能
-# テスト用のファイルに移動して本体ではwin_probのみ読み込み→計算によるnash導出とする
-class JsonReader():
-    def get_pool(self, key) -> Pool:
-        currentdir=Path(__file__).parent
-        with open(currentdir/"example.json") as f:
-            data=json.load(f)[key]
-        return Pool(win_prob=np.array(data["win_prob"]), nash=np.array(data["nash"]))
 
-def get_pool(key) -> Pool:
-    reader=JsonReader()
+def get_pool(key: str) -> Pool:
+    """本番用: win_probを読み込みナッシュ均衡を計算"""
+    reader = PoolJsonReader()
     return reader.get_pool(key)

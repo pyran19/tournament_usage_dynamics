@@ -5,7 +5,8 @@ from calc.calc import StrictCalc
 from calc.linear import LinearCalc
 from usage.usage_ratio import NormalizedUsage
 from usage.dynamics import UsageDynamics
-from pool.pool import Pool, get_pool
+from pool.pool import Pool
+from pool_reader import get_pool_from_json
 
 
 class TestLinearCalc:
@@ -13,7 +14,7 @@ class TestLinearCalc:
         # win_prob = np.array([[0.5, 0.6, 0.3], [0.4, 0.5, 0.8], [0.7, 0.2, 0.5]])
         # nash = [0.5, 0.333333333, 0.1666666666]
         # pool = Pool(win_prob=win_prob, nash=nash)
-        pool = get_pool("123")
+        pool = get_pool_from_json("123")
         usage = NormalizedUsage(pool.nash)
         calc = LinearCalc()
         result = calc.calc(init_usage=usage, pool=pool, depth=1)
@@ -27,7 +28,7 @@ class TestLinearCalc:
         assert dynamics.pool == pool
     @pytest.mark.skip("未実装のため実装後テストを有効化")
     def test_makematrix(self):
-        pool = get_pool("123") 
+        pool = get_pool_from_json("123") 
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
         B=result.condition.jacobian
@@ -42,7 +43,7 @@ class TestLinearCalc:
 
     @pytest.mark.skip("未実装のため実装後テストを有効化")
     def test_eigen(self):
-        pool = get_pool("123") 
+        pool = get_pool_from_json("123") 
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
         eigen=result.condition.eigen_values
@@ -56,7 +57,7 @@ class TestStrictCalc:
         # win_prob = np.array([[0.5, 0.6, 0.3], [0.4, 0.5, 0.8], [0.7, 0.2, 0.5]])
         # nash = [0.5, 0.333333333, 0.1666666666]
         # pool = Pool(win_prob=win_prob, nash=nash)
-        pool = get_pool("123")
+        pool = get_pool_from_json("123")
         init_usage = NormalizedUsage(pool.nash)
         calc = StrictCalc()
         result = calc.calc(init_usage, pool, 1)
