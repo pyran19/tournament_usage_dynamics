@@ -31,18 +31,19 @@ class LinearCalc(Calculator):
         # 一旦単位行列で仮置きして推移の計算ロジックを確認
 
         # 固有値・固有ベクトルを計算
-        self.calc_jacobian(A=pool.win_prob)
+        self.calc_jacobian(A=pool.win_prob,nash=pool.nash)
         self.calc_eigen()
 
         current_usage = init_usage
         for i in range(depth):
-            current_usage = self.jacobian.dot(current_usage)
+            du=current_usage - pool.nash
+            current_usage = pool.nash + self.jacobian.dot(du)
             dynamics.append(NormalizedUsage(current_usage))
         
         usage_dynamics = UsageDynamics(usage=dynamics, calc_type=self, pool=pool)
 
         cond = LinearCondition(
-            jacobian=self.get_jacobian,
+            jacobian=self.get_jacobian(),
             eigen_values=self.get_eigen_val(),
             eigen_vectors=self.get_eigen_vec()
         )
@@ -50,7 +51,7 @@ class LinearCalc(Calculator):
             usage_dynamics=usage_dynamics,
             condition=cond
         )
-    def calc_jacobian(self,A:np.ndarray):
+    def calc_jacobian(self,A:np.ndarray, nash:np.ndarray):
         """
         一次近似による変換行列を計算
         u'= Bu  なるBを求める
@@ -58,16 +59,12 @@ class LinearCalc(Calculator):
         なので
         B=単位行列+vA
         """
-        n=len(A)
+        if A.shape[0] != A.shape[1]:
+            raise Exception("勝率行列Aは正方行列である必要があります")
+        n=np.shape(A)[0]
         unit_matrix=np.eye(n)
         # 実装中なので仮の値を設定
-        self.jacobian=np.array([
-            [1,0,0],
-            [0,1,0],
-            [0,0,1],
-        ])
-
-        B=unit_matrix
+        self.jacobian=unit_matrix + np.dot(np.diag(nash),A)
 
     def calc_eigen(self):
         # 実装中なので仮の値を設定

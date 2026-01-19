@@ -26,28 +26,26 @@ class TestLinearCalc:
         assert np.allclose(dynamics.usage[1].usage_list, usage.usage_list)
         assert dynamics.calc_type == calc
         assert dynamics.pool == pool
-    @pytest.mark.skip("未実装のため実装後テストを有効化")
     def test_makematrix(self):
-        pool = get_pool_from_json("123") 
+        pool = get_pool_from_json("janken") 
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
         B=result.condition.jacobian
         expectedB=np.array(
             [
                 [1.33333, 0.6666667,0],
-                [0,11.333333,0.6666667],
+                [0,1.333333,0.6666667],
                 [0.6666667,0,1.33333333]
             ]
         )
         assert np.allclose(B,expectedB)
 
-    @pytest.mark.skip("未実装のため実装後テストを有効化")
     def test_eigen(self):
-        pool = get_pool_from_json("123") 
+        pool = get_pool_from_json("janken") 
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
         eigen=result.condition.eigen_values
-        ROOT3=1.7320508
+        ROOT3=1.7320508075
         expected_eigen=[2,complex(1,1j/ROOT3),complex(1,-1j/ROOT3)]
         assert np.allclose(eigen,expected_eigen)
 
