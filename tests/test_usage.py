@@ -49,7 +49,7 @@ class TestUsageDynamics:
 class TestUsageDynamicsJsonReading:
     def test_get_usage_dynamics(self):
         """jsonからUsageDynamicsを読み込むテスト"""
-        dynamics = get_usage_dynamics_from_json("nash")
+        dynamics = get_usage_dynamics_from_json("123", "nash")
         expected_win_prob = np.array([[0.50, 0.60, 0.30], [0.40, 0.50, 0.80], [0.70, 0.20, 0.50]])
         expected_nash = np.array([0.5, 0.333333333, 0.1666666666])
         expected_usage = np.array([0.5, 0.333333333, 0.1666666666])

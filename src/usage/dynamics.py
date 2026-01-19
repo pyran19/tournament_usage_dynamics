@@ -43,23 +43,29 @@ class UsageDynamics:
 class UsageJsonReader:
     """初期usageのみをjsonから読み込む"""
     
-    def get_init_usage(self, key: str):
+    def get_init_usage(self, pool_id: str, usage_key: str):
         """
-        jsonから初期usageを読み込む
+        data/{pool_id}/usage/{usage_key}.jsonから初期usageを読み込む
         usageの第1配列のみを抽出（以降の推移は計算で導出）
         
-        :param key: jsonファイル内のキー
+        :param pool_id: pool_idのキー (e.g. "123")
+        :param usage_key: usage内のキー (e.g. "nash")
         :return: 初期Usage
         """
-        data_dir = Path(__file__).parent.parent.parent / "data"
-        with open(data_dir / "usage.json") as f:
-            data = json.load(f)[key]
+        data_dir = Path(__file__).parent.parent.parent / "data" / pool_id / "usage"
+        with open(data_dir / f"{usage_key}.json") as f:
+            data = json.load(f)
         
         init_usage_array = data["usage"][0]
         return Usage(np.array(init_usage_array))
 
 
-def get_init_usage(key: str):
+def get_init_usage(pool_id: str, usage_key: str):
     """本番用: 初期usageを読み込む"""
     reader = UsageJsonReader()
-    return reader.get_init_usage(key)
+    return reader.get_init_usage(pool_id, usage_key)
+
+
+def get_usage(pool_id: str, usage_key: str):
+    """本番用: 初期usageを読み込む（別名ヘルパー関数）"""
+    return get_init_usage(pool_id, usage_key)

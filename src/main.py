@@ -7,15 +7,18 @@ from graph.abs_dynamics import AbsVisualizer
 ## 利得と初期値に対して比較結果を出力
 
 def main():
-    pool=get_pool("123")
-    init_usage=get_usage("nash")
+    pool_id = "123"
+    usage_key = "nash"
+    
+    pool = get_pool(pool_id)
+    init_usage = get_usage(pool_id, usage_key)
 
-    depth=4
+    depth = 4
 
-    calculator=LinearCalc()
-    result=calculator.calc(init_usage=init_usage,pool=pool,depth=depth)
+    calculator = LinearCalc()
+    result = calculator.calc(init_usage=init_usage, pool=pool, depth=depth)
 
-    visualizer=AbsVisualizer(result.usage_dynamics)
+    visualizer = AbsVisualizer(result.usage_dynamics)
     visualizer.show()
     #visualizer.save_png()
 

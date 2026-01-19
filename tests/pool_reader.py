@@ -13,16 +13,16 @@ class PoolJsonReader:
     
     def get_pool(self, key: str) -> Pool:
         """
-        example.jsonからキーに対応するPoolを読み込む
-        (テスト時はnahsを含めて読み込む)
+        data/{key}/winprob.jsonからPoolを読み込む
+        (テスト時はnashを含めて読み込む)
         
-        :param key: jsonファイル内のキー
+        :param key: pool_idのキー (e.g. "123")
         :return: 読み込んだPool
         """
-        # data/フォルダを参照
-        data_dir = Path(__file__).parent.parent / "data"
-        with open(data_dir / "pool.json") as f:
-            data = json.load(f)[key]
+        # data/{key}/winprob.jsonを参照
+        data_dir = Path(__file__).parent.parent / "data" / key
+        with open(data_dir / "winprob.json") as f:
+            data = json.load(f)
         
         # jsonからwin_probとnashを読み込み
         win_prob = np.array(data["win_prob"])

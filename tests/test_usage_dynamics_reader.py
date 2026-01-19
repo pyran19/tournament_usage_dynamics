@@ -13,26 +13,26 @@ from pool_reader import PoolJsonReader
 class UsageDynamicsJsonReader:
     """テスト用: jsonファイルからUsageDynamicsを読み込む"""
     
-    def get_usage_dynamics(self, key: str) -> UsageDynamics:
+    def get_usage_dynamics(self, pool_id: str, usage_key: str) -> UsageDynamics:
         """
-        example.jsonからキーに対応するUsageDynamicsを読み込む
+        data/{pool_id}/usage/{usage_key}.jsonからUsageDynamicsを読み込む
         (テスト時は全てのusageを含めて読み込む)
         
-        :param key: jsonファイル内のキー
+        :param pool_id: pool_idのキー (e.g. "123")
+        :param usage_key: usage内のキー (e.g. "nash")
         :return: 読み込んだUsageDynamics
         """
         from calc.linear import LinearCalc
         
-        # data/フォルダを参照
-        data_dir = Path(__file__).parent.parent / "data"
-        with open(data_dir / "usage.json") as f:
-            data = json.load(f)[key]
-        
-        # jsonからpool情報を取得
-        pool_key = data["pool"]
-        pool = PoolJsonReader().get_pool(pool_key)
+        # data/{pool_id}/フォルダを参照
+        pool_dir = Path(__file__).parent.parent / "data" / pool_id
+        pool = PoolJsonReader().get_pool(pool_id)
         
         # usage情報を読み込み
+        usage_file = pool_dir / "usage" / f"{usage_key}.json"
+        with open(usage_file) as f:
+            data = json.load(f)
+        
         usages = [Usage(np.array(u)) for u in data["usage"]]
         
         # calcタイプを設定
@@ -41,12 +41,12 @@ class UsageDynamicsJsonReader:
         return UsageDynamics(usage=usages, calc_type=calc, pool=pool)
 
 
-def get_usage_dynamics_from_json(key: str) -> UsageDynamics:
+def get_usage_dynamics_from_json(pool_id: str, usage_key: str) -> UsageDynamics:
     """テスト用ヘルパー関数: jsonからUsageDynamicsを読み込む"""
     reader = UsageDynamicsJsonReader()
-    return reader.get_usage_dynamics(key)
+    return reader.get_usage_dynamics(pool_id, usage_key)
 
 
-def get_usage_from_json(key: str):
+def get_usage_from_json(pool_id: str, usage_key: str):
     """テスト用ヘルパー関数: jsonから初期Usageを読み込む"""
-    return get_usage_dynamics_from_json(key)[0]
+    return get_usage_dynamics_from_json(pool_id, usage_key)[0]

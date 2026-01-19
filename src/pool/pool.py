@@ -26,17 +26,17 @@ def calc_nash(pool):
 class PoolJsonReader:
     """win_probのみをjsonから読み込む"""
     
-    def get_pool(self, key: str) -> Pool:
+    def get_pool(self, pool_id: str) -> Pool:
         """
-        jsonからwin_probを読み込んでPoolを作成
+        data/{pool_id}/winprob.jsonからwin_probを読み込んでPoolを作成
         ナッシュ均衡は計算で導出される
         
-        :param key: jsonファイル内のキー
+        :param pool_id: pool_idのキー (e.g. "123")
         :return: 読み込んだPool（nashは計算で導出）
         """
-        data_dir = Path(__file__).parent.parent.parent / "data"
-        with open(data_dir / "pool.json") as f:
-            data = json.load(f)[key]
+        data_dir = Path(__file__).parent.parent.parent / "data" / pool_id
+        with open(data_dir / "winprob.json") as f:
+            data = json.load(f)
         
         win_prob = np.array(data["win_prob"])
         nash = calc_nash(Pool(win_prob=win_prob, nash=np.array([0] * len(win_prob))))
@@ -44,7 +44,7 @@ class PoolJsonReader:
         return Pool(win_prob=win_prob, nash=nash)
 
 
-def get_pool(key: str) -> Pool:
+def get_pool(pool_id: str) -> Pool:
     """本番用: win_probを読み込みナッシュ均衡を計算"""
     reader = PoolJsonReader()
-    return reader.get_pool(key)
+    return reader.get_pool(pool_id)
