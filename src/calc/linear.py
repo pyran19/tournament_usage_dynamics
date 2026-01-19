@@ -66,9 +66,15 @@ class LinearCalc(Calculator):
         self.jacobian=unit_matrix + 2*np.dot(np.diag(nash),A)
 
     def calc_eigen(self):
-        # 実装中なので仮の値を設定
-        self.eigen_values= [0,1,2]
-        self.eigen_vectors=[np.array([1,0,0])]
+        """
+        ヤコビアン行列の固有値と固有ベクトルを計算
+        複素固有値を持つため、複素数の配列として返す
+        """
+        eigen_values, eigen_vectors = np.linalg.eig(self.jacobian)
+        # 固有値を複素数として保存
+        self.eigen_values = eigen_values.astype(complex)
+        # 固有ベクトルは列ベクトルとしてリストで保存
+        self.eigen_vectors = [eigen_vectors[:, i] for i in range(eigen_vectors.shape[1])]
     def get_jacobian(self) -> np.ndarray:
         return self.jacobian
     def get_eigen_val(self) -> list[complex]:
