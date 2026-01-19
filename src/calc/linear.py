@@ -34,7 +34,7 @@ class LinearCalc(Calculator):
         self.calc_jacobian()
         self.calc_eigen()
 
-        current_usage = init_usage.usage_list
+        current_usage = init_usage
         for i in range(depth):
             current_usage = self.jacobian.dot(current_usage)
             dynamics.append(NormalizedUsage(current_usage))

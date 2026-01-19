@@ -45,6 +45,9 @@ class Usage:
 
     def __len__(self) -> int:
         return len(self.usage_list)
+    
+    def __getitem__(self,key):
+        return self.usage_list[key]
 
 class NormalizedUsage(Usage):
     def __init__(self,usage:np.ndarray):

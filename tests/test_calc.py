@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from calc.calc import StrictCalc
 from calc.linear import LinearCalc
-from usage.usage_ratio import Usage
+from usage.usage_ratio import NormalizedUsage
 from usage.dynamics import UsageDynamics
 from pool.pool import Pool, get_pool
 
@@ -14,7 +14,7 @@ class TestLinearCalc:
         # nash = [0.5, 0.333333333, 0.1666666666]
         # pool = Pool(win_prob=win_prob, nash=nash)
         pool = get_pool("123")
-        usage = Usage(pool.nash)
+        usage = NormalizedUsage(pool.nash)
         calc = LinearCalc()
         result = calc.calc(init_usage=usage, pool=pool, depth=1)
         dynamics=result.usage_dynamics
@@ -30,7 +30,7 @@ class TestLinearCalc:
         pool = get_pool("123") 
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
-        B=result.jacobian
+        B=result.condition.jacobian
         expectedB=np.array(
             [
                 [1.33333, 0.6666667,0],
@@ -45,7 +45,7 @@ class TestLinearCalc:
         pool = get_pool("123") 
         calc=LinearCalc()
         result = calc.calc(init_usage=pool.nash ,pool=pool, depth=3 )
-        eigen=result.eigen_values
+        eigen=result.condition.eigen_values
         ROOT3=1.7320508
         expected_eigen=[2,complex(1,1j/ROOT3),complex(1,-1j/ROOT3)]
         assert np.allclose(eigen,expected_eigen)
@@ -57,14 +57,13 @@ class TestStrictCalc:
         # nash = [0.5, 0.333333333, 0.1666666666]
         # pool = Pool(win_prob=win_prob, nash=nash)
         pool = get_pool("123")
-        init_usage = Usage(pool.nash)
+        init_usage = NormalizedUsage(pool.nash)
         calc = StrictCalc()
         result = calc.calc(init_usage, pool, 1)
         dynamics=result.usage_dynamics
         assert isinstance(dynamics, UsageDynamics)
-        # Calculate expected second usage
-        Au = np.dot(pool.win_prob, init_usage.usage_list)
         assert len(dynamics.usage) == 2
         assert np.allclose(dynamics.usage[0].usage_list, init_usage.usage_list)
+        assert np.allclose(dynamics.usage[1].usage_list, init_usage.usage_list)
         assert dynamics.calc_type == calc
         assert dynamics.pool == pool

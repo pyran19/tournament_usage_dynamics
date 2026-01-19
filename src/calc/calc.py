@@ -7,9 +7,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from usage.usage_ratio import NormalizedUsage
+from usage.dynamics import UsageDynamics
+
 if TYPE_CHECKING:
-    from usage.usage_ratio import Usage
-    from usage.dynamics import UsageDynamics
     from pool.pool import Pool
 
 @dataclass
@@ -28,7 +29,7 @@ class Condition:
 
 class Calculator(ABC):
     @abstractmethod
-    def calc(self,init_usage:Usage,pool:Pool,depth:int)->CalcResult:
+    def calc(self,init_usage:NormalizedUsage,pool:Pool,depth:int)->CalcResult:
         pass
 
 
@@ -45,20 +46,16 @@ class StrictCalc(Calculator):
 
         u_i' = 2*u_i sum_j A_ij u_j
         """
-        from usage.dynamics import UsageDynamics
-        from usage.usage_ratio import Usage
-        dynamics=[init_usage] # ちゃんと計算式に差し替え
+        dynamics=[init_usage] 
 
         n=len(init_usage)
-        new_usage=copy(init_usage.usage_list)
-        old_usage=copy(init_usage.usage_list)
+        old_usage=copy(init_usage)
         for _ in range(depth):
             Au=np.dot(pool.win_prob,old_usage)
-            for i in range(n):
-                new_usage[i]=2*old_usage[i]*Au[i]
-            dynamics.append(Usage(new_usage))
+            new_usage_list = [2*old_usage[i]*Au[i] for i in range(n)]
+            new_usage = NormalizedUsage(np.array(new_usage_list))
+            dynamics.append(new_usage)
             old_usage = copy(new_usage)
-            new_usage = copy(new_usage)
 
         usage_dynamics = UsageDynamics(usage=dynamics, calc_type=self, pool=pool)
         return StrictCalcResult(usage_dynamics=usage_dynamics, condition=Condition())
