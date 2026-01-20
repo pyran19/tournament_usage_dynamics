@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from calc.calc import StrictCalc
 from calc.linear import LinearCalc
-from usage.usage_ratio import NormalizedUsage
+from usage.usage_rate import NormalizedUsage
 from usage.dynamics import UsageDynamics
 from pool.pool import Pool
 from pool_reader import get_pool_from_json, get_linear_data_from_json

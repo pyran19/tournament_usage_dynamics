@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from usage.usage_ratio import NormalizedUsage
+from usage.usage_rate import NormalizedUsage
 from usage.dynamics import UsageDynamics
 
 if TYPE_CHECKING:

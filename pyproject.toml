@@ -8,8 +8,8 @@ dependencies = [
     "nashpy>=0.0.43",
     "numpy>=2.4.1",
     "pytest>=9.0.2",
+    "matplotlib>=3.8.0",
 ]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath= ["src"]
-

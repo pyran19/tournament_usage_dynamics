@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import numpy as np
 from pathlib import Path
-from usage.usage_ratio import Usage
+from usage.usage_rate import Usage
 from usage.dynamics import UsageDynamics
 from pool_reader import PoolJsonReader
 

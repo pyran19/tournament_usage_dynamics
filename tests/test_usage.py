@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from usage.usage_ratio import Usage, NormalizedUsage
+from usage.usage_rate import Usage, NormalizedUsage
 from usage.dynamics import UsageDynamics
 from pool.pool import Pool
 from calc.linear import LinearCalc

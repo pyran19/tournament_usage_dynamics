@@ -11,6 +11,7 @@ from nashpy import Game
 class Pool:
     win_prob:np.ndarray  # 将来的にはWinProbabilityクラスにすることも検討。現状ndarrayのままで十分
     nash:np.ndarray
+    label: list[str] | None = None  # オプショナル: グラフのラベルとして使用
 
 # あとで適当なクラスのメソッドとしてコピペ
 def calc_nash(pool):
@@ -30,18 +31,24 @@ class PoolJsonReader:
         """
         data/{pool_id}/winprob.jsonからwin_probを読み込んでPoolを作成
         ナッシュ均衡は計算で導出される
-        
+
         :param pool_id: pool_idのキー (e.g. "123")
         :return: 読み込んだPool（nashは計算で導出）
         """
         data_dir = Path(__file__).parent.parent.parent / "data" / pool_id
-        with open(data_dir / "winprob.json") as f:
+        with open(data_dir / "winprob.json",encoding="utf-8") as f:
             data = json.load(f)
-        
+
         win_prob = np.array(data["win_prob"])
-        nash = calc_nash(Pool(win_prob=win_prob, nash=np.array([0] * len(win_prob))))
-        
-        return Pool(win_prob=win_prob, nash=nash)
+        label_data = data.get("label")
+        if label_data and isinstance(label_data, list) and len(label_data) == len(win_prob):
+            pool_label = label_data
+        else:
+            pool_label = None
+
+        nash = calc_nash(Pool(win_prob=win_prob, nash=np.array([0] * len(win_prob)), label=None))
+
+        return Pool(win_prob=win_prob, nash=nash, label=pool_label)
 
 
 def get_pool(pool_id: str) -> Pool:

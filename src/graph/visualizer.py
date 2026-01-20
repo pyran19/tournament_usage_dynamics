@@ -9,8 +9,8 @@ class Visualizer(ABC):
         """
 
     @abstractmethod
-    def save_png(id:str=""):
+    def save_png(self, id: str = "", usage_key: str = ""):
         """
         pngとしてグラフを保存
-        メタデータとの紐づけのためにid受け取る
+        メタデータとの紐づけのためにidとusage_keyを受け取る
         """
