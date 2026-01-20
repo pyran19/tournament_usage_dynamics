@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -18,10 +19,13 @@ class AbsVisualizer(Visualizer):
         self._plot()
         plt.show()
 
-    def save_png(self, id: str = ""):
+    def save_png(self, id: str = "", usage_key: str = ""):
         self._plot()
-        filename = f"{id}_usage_dynamics.png" if id else "usage_dynamics.png"
-        plt.savefig(filename)
+        filename = f"{id}_{usage_key}_usage_dynamics.png" if id and usage_key else f"{id}_usage_dynamics.png" if id else "usage_dynamics.png"
+        output_dir = f"data/{id}/output" if id else "output"
+        os.makedirs(output_dir, exist_ok=True)
+        filepath = os.path.join(output_dir, filename)
+        plt.savefig(filepath)
 
     def _plot(self):
         fig, ax = plt.subplots()

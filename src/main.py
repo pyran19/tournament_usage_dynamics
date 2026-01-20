@@ -20,7 +20,7 @@ def main():
 
     visualizer = AbsVisualizer(result.usage_dynamics)
     visualizer.show()
-    visualizer.save_png(pool_id)
+    visualizer.save_png(pool_id, usage_key)
 
 
 
