@@ -2,7 +2,7 @@ import json
 import numpy as np
 import pytest
 from pathlib import Path
-from pool.pool import Pool, calc_nash
+from pool.pool import Pool
 from pool_reader import get_pool_from_json
 
 
@@ -63,7 +63,7 @@ class TestNashEquilibriumCalculation:
         # 計算によってナッシュ均衡を導出（win_probから計算）
         # calc_nashはGame(A=pool.win_prob).support_enumerationを返すので、
         # その第1要素を取得する
-        calculated_nash = calc_nash(pool_from_json)
+        calculated_nash = pool_from_json.calc_nash()
         
         # 計算結果がjsonから読み込んだナッシュ均衡と一致すること
         assert np.allclose(calculated_nash, pool_from_json.nash)

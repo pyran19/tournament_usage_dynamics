@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import numpy as np
 from pathlib import Path
-from pool.pool import Pool, calc_nash
+from pool.pool import Pool
 
 
 class PoolJsonReader:

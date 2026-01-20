@@ -10,18 +10,21 @@ from nashpy import Game
 @dataclass
 class Pool:
     win_prob:np.ndarray  # 将来的にはWinProbabilityクラスにすることも検討。現状ndarrayのままで十分
-    nash:np.ndarray
+    nash:np.ndarray|None = None
     label: list[str] | None = None  # オプショナル: グラフのラベルとして使用
 
-# あとで適当なクラスのメソッドとしてコピペ
-def calc_nash(pool):
-    game = Game(pool.win_prob)
-    # support_enumerationはジェネレータを返すので、最初のナッシュ均衡を取得
-    equilibria = list(game.support_enumeration())
-    if equilibria:
-        # 最初のプレイヤーの混合戦略を返す
-        return equilibria[0][0]
-    return None
+    def __post_init__(self):
+        if self.nash is None:
+            self.nash = self.calc_nash()
+
+    def calc_nash(self) -> np.ndarray|None:
+        game = Game(self.win_prob)
+        # support_enumerationはジェネレータを返すので、最初のナッシュ均衡を取得
+        equilibria = list(game.support_enumeration())
+        if equilibria:
+            # 最初のプレイヤーの混合戦略を返す
+            return equilibria[0][0]
+        return None
 
 
 class PoolJsonReader:
@@ -46,9 +49,7 @@ class PoolJsonReader:
         else:
             pool_label = None
 
-        nash = calc_nash(Pool(win_prob=win_prob, nash=np.array([0] * len(win_prob)), label=None))
-
-        return Pool(win_prob=win_prob, nash=nash, label=pool_label)
+        return Pool(win_prob=win_prob,  label=pool_label)
 
 
 def get_pool(pool_id: str) -> Pool:
