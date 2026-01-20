@@ -6,7 +6,7 @@ import numpy as np
 
 from .calc import Calculator, CalcResult ,Condition
 from usage.dynamics import UsageDynamics
-from usage.usage_ratio import Usage, NormalizedUsage
+from usage.usage_rate import Usage, NormalizedUsage
 
 
 @dataclass
