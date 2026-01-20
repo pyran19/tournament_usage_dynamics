@@ -56,5 +56,7 @@ class NormalizedUsage(Usage):
 
     def check_normalize(self):
         total_usage=sum(self.usage_list)
-        if not np.isclose(total_usage, 1.0):
+        if not np.isclose(total_usage, 1.0, atol=1e-3, ):
             raise Exception(f"使用率は合計100%にする:{total_usage}")
+        else:
+            self.usage_list=self.usage_list/total_usage

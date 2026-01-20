@@ -29,8 +29,8 @@ class AbsVisualizer(Visualizer):
         plt.savefig(filepath)
 
     def _plot(self):
-        # 日本語フォント設定
-        plt.rcParams['font.family'] = 'Yu Gothic'  # Windowsの場合の日本語フォント
+        # 日本語フォント設定, Yu Gothic優先、ない時は'Segoe UI Emoji'の絵文字を使う
+        plt.rcParams['font.family'] = ['Yu Gothic', 'Segoe UI Emoji']  # Windowsの場合の日本語フォント
 
         fig, ax = plt.subplots()
         num_steps = len(self.usage_dynamics.usage)
