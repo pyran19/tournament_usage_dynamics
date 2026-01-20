@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from .visualizer import Visualizer
+from usage.dynamics import UsageDynamics
 
 
 # 推移をグラフ出力
@@ -12,7 +13,7 @@ from .visualizer import Visualizer
 # 計算条件無くさないようにメタデータをテキストとしても残す
 
 class AbsVisualizer(Visualizer):
-    def __init__(self, usage_dynamics):
+    def __init__(self, usage_dynamics: 'UsageDynamics'):
         self.usage_dynamics = usage_dynamics
 
     def show(self):
@@ -28,15 +29,20 @@ class AbsVisualizer(Visualizer):
         plt.savefig(filepath)
 
     def _plot(self):
+        # 日本語フォント設定
+        plt.rcParams['font.family'] = 'Yu Gothic'  # Windowsの場合の日本語フォント
+
         fig, ax = plt.subplots()
         num_steps = len(self.usage_dynamics.usage)
         num_pokemon = len(self.usage_dynamics.usage[0])
         x = np.arange(num_steps)
         width = 0.8
         bottom = np.zeros(num_steps)
+        pool = self.usage_dynamics.pool
         for i in range(num_pokemon):
             usages = [u.usage_list[i] for u in self.usage_dynamics.usage]
-            ax.bar(x, usages, width, bottom=bottom, label=f'Pokemon {i+1}')
+            label = pool.label[i] if pool.label and i < len(pool.label) else f'Character {i+1}'
+            ax.bar(x, usages, width, bottom=bottom, label=label)
             bottom += usages
         ax.set_xlabel('Time Step')
         ax.set_ylabel('Usage Rate (%)')
