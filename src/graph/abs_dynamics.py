@@ -44,6 +44,13 @@ class AbsVisualizer(Visualizer):
             label = pool.label[i] if pool.label and i < len(pool.label) else f'Character {i+1}'
             ax.bar(x, usages, width, bottom=bottom, label=label)
             bottom += usages
+
+        # ナッシュ均衡の値に対応する高さに点線を入れる
+        if pool.nash is not None:
+            cumulative_nash = np.cumsum(pool.nash)
+            for nash_height in cumulative_nash[:-1]:  # 最後の1.0は省く
+                ax.axhline(y=nash_height, linestyle='--', color='red', linewidth=2, label='Nash Equilibrium' if nash_height == cumulative_nash[0] else "")
+
         ax.set_xlabel('Time Step')
         ax.set_ylabel('Usage Rate (%)')
         ax.set_title('Usage Dynamics')
