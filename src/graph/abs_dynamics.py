@@ -51,11 +51,11 @@ class AbsVisualizer(Visualizer):
             for nash_height in cumulative_nash[:-1]:  # 最後の1.0は省く
                 ax.axhline(y=nash_height, linestyle='--', color='red', linewidth=2, label='Nash Equilibrium' if nash_height == cumulative_nash[0] else "")
 
-        ax.set_xlabel('Time Step')
+        ax.set_xlabel('Numver of Rounds')
         ax.set_ylabel('Usage Rate (%)')
-        ax.set_title('Usage Dynamics')
+        ax.set_title('勝ち上がりによる使用率の変遷')
         ax.set_xticks(x)
-        ax.set_xticklabels([f'T{i}' for i in range(num_steps)])
+        ax.set_xticklabels([f'{i}回戦' for i in range(num_steps)])
         ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
         ax.set_yticklabels(['0%', '20%', '40%', '60%', '80%', '100%'])
         ax.set_ylim(0, 1.0)
